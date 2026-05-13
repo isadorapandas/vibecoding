@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Início de Dia</title>
+  <meta name="description" content="Seu dashboard de início de dia: e-mails, reuniões e tarefas num único lugar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0d0d14;
+      --surface:      #13131f;
+      --surface-2:    #1a1a2e;
+      --border:       rgba(255,255,255,0.07);
+      --text-primary: #f0f0ff;
+      --text-muted:   #7b7b9d;
+      --accent-blue:  #6c8eff;
+      --accent-purple:#a66cff;
+      --accent-teal:  #3ecfcf;
+      --accent-rose:  #ff6c8e;
+      --radius:       18px;
+      --shadow:       0 8px 32px rgba(0,0,0,0.45);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(108,142,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 110%, rgba(166,108,255,0.10) 0%, transparent 55%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Layout wrapper ───────────────────────────── */
+    .wrapper {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    .header {
+      margin-bottom: 3rem;
+      padding-top: 1rem;
+    }
+
+    .header__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .header__eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      box-shadow: 0 0 8px var(--accent-teal);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.75); }
+    }
+
+    .header__title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header__date {
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Divider ──────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, var(--accent-blue), transparent);
+      opacity: 0.3;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Section label ────────────────────────────── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Cards grid ───────────────────────────────── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ── Individual card ──────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.75rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      cursor: default;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    /* Per-card accent glow on top edge */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: var(--card-accent, var(--accent-blue));
+      box-shadow: 0 0 12px var(--card-accent, var(--accent-blue));
+      opacity: 0.85;
+    }
+
+    /* Faint tinted glow blob behind the number */
+    .card__blob {
+      position: absolute;
+      bottom: -30px;
+      right: -20px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--card-accent, var(--accent-blue));
+      opacity: 0.06;
+      filter: blur(30px);
+      pointer-events: none;
+    }
+
+    /* ── Card colour variants ─────────────────────── */
+    .card--email   { --card-accent: var(--accent-blue);   }
+    .card--meeting { --card-accent: var(--accent-purple);  }
+    .card--task    { --card-accent: var(--accent-rose);    }
+
+    .card:hover.card--email   { border-color: rgba(108,142,255,0.3); }
+    .card:hover.card--meeting { border-color: rgba(166,108,255,0.3); }
+    .card:hover.card--task    { border-color: rgba(255,108,142,0.3); }
+
+    /* ── Card inner elements ──────────────────────── */
+    .card__icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      margin-bottom: 1.25rem;
+      display: inline-block;
+    }
+
+    .card__label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .card__number {
+      font-size: clamp(2.8rem, 6vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--card-accent, var(--text-primary));
+      text-shadow: 0 0 30px var(--card-accent, transparent);
+    }
+
+    .card__sub {
+      margin-top: 0.6rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ── Status bar ───────────────────────────────── */
+    .status-bar {
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-bar__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      box-shadow: 0 0 6px var(--accent-teal);
+    }
+
+    /* ── Chart section ─────────────────────────────── */
+    .chart-section {
+      margin-top: 2.5rem;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* teal accent bar on top */
+    .chart-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 2px;
+      background: var(--accent-teal);
+      box-shadow: 0 0 12px var(--accent-teal);
+      opacity: 0.8;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .chart-card__header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chart-card__title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .chart-card__legend {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .chart-card__legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent-teal);
+      opacity: 0.85;
+    }
+
+    .chart-card__canvas-wrap {
+      position: relative;
+      height: 200px;
+    }
+
+    /* ── Agenda section ───────────────────────────── */
+    .agenda-section {
+      margin-top: 2.5rem;
+    }
+
+    .agenda-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      list-style: none;
+    }
+
+    .agenda-item {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.1rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease;
+      position: relative;
+    }
+
+    .agenda-item:last-child {
+      border-bottom: none;
+    }
+
+    .agenda-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* purple left-border accent on hover */
+    .agenda-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent-purple);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .agenda-item:hover::before {
+      opacity: 1;
+    }
+
+    .agenda-item__icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .agenda-item__time {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      min-width: 3.5rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .agenda-item__body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .agenda-item__title {
+      font-size: 0.97rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agenda-item__duration {
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .agenda-item__badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(166,108,255,0.12);
+      color: var(--accent-purple);
+      border: 1px solid rgba(166,108,255,0.25);
+    }
+
+    /* ── Responsive tweaks ────────────────────────── */
+    @media (max-width: 480px) {
+      body { padding: 1.5rem 1rem 3rem; }
+      .header { margin-bottom: 2rem; }
+      .cards { grid-template-columns: 1fr; }
+      .chart-card__canvas-wrap { height: 160px; }
+      .agenda-item { gap: 0.75rem; padding: 1rem 1.25rem; }
+      .agenda-item__badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <p class="header__eyebrow">Dashboard pessoal</p>
+      <h1 class="header__title">Por onde começo hoje?</h1>
+      <p class="header__date">Segunda-feira, 12 de maio de 2026</p>
+    </header>
+
+    <div class="divider"></div>
+
+    <!-- ── Summary cards ── -->
+    <p class="section-label">Resumo do dia</p>
+
+    <section class="cards" aria-label="Cards de resumo">
+
+      <!-- E-mails não lidos -->
+      <article class="card card--email" id="card-emails">
+        <div class="card__blob"></div>
+        <span class="card__icon" aria-hidden="true">✉️</span>
+        <p class="card__label">Emails não lidos</p>
+        <p class="card__number">14</p>
+        <p class="card__sub">desde ontem às 18h</p>
+      </article>
+
+      <!-- Reuniões hoje -->
+      <article class="card card--meeting" id="card-meetings">
+        <div class="card__blob"></div>
+        <span class="card__icon" aria-hidden="true">📅</span>
+        <p class="card__label">Reuniões hoje</p>
+        <p class="card__number">3</p>
+        <p class="card__sub">próxima às 10h00</p>
+      </article>
+
+      <!-- Tarefas pendentes -->
+      <article class="card card--task" id="card-tasks">
+        <div class="card__blob"></div>
+        <span class="card__icon" aria-hidden="true">✅</span>
+        <p class="card__label">Tarefas pendentes</p>
+        <p class="card__number">7</p>
+        <p class="card__sub">2 com prazo hoje</p>
+      </article>
+
+    </section>
+
+    <!-- ── Chart section ── -->
+    <div class="chart-section">
+      <p class="section-label">Volume de emails na semana</p>
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <span class="chart-card__title">Emails recebidos — últimos 7 dias</span>
+          <span class="chart-card__legend">
+            <span class="chart-card__legend-dot"></span>
+            emails / dia
+          </span>
+        </div>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="emailChart" aria-label="Gráfico de volume de emails na semana" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Agenda section ── -->
+    <div class="agenda-section">
+      <p class="section-label">Agenda de hoje</p>
+      <ul class="agenda-list" aria-label="Eventos de hoje">
+
+        <li class="agenda-item" id="event-1">
+          <span class="agenda-item__icon" aria-hidden="true">📅</span>
+          <span class="agenda-item__time">09:30</span>
+          <div class="agenda-item__body">
+            <p class="agenda-item__title">Daily da equipe</p>
+            <p class="agenda-item__duration">15 min</p>
+          </div>
+          <span class="agenda-item__badge">Hoje</span>
+        </li>
+
+        <li class="agenda-item" id="event-2">
+          <span class="agenda-item__icon" aria-hidden="true">📅</span>
+          <span class="agenda-item__time">10:00</span>
+          <div class="agenda-item__body">
+            <p class="agenda-item__title">Review de sprint com produto</p>
+            <p class="agenda-item__duration">1 hora</p>
+          </div>
+          <span class="agenda-item__badge">Hoje</span>
+        </li>
+
+        <li class="agenda-item" id="event-3">
+          <span class="agenda-item__icon" aria-hidden="true">📅</span>
+          <span class="agenda-item__time">14:00</span>
+          <div class="agenda-item__body">
+            <p class="agenda-item__title">1:1 com a liderança</p>
+            <p class="agenda-item__duration">30 min</p>
+          </div>
+          <span class="agenda-item__badge">Hoje</span>
+        </li>
+
+        <li class="agenda-item" id="event-4">
+          <span class="agenda-item__icon" aria-hidden="true">📅</span>
+          <span class="agenda-item__time">16:30</span>
+          <div class="agenda-item__body">
+            <p class="agenda-item__title">Apresentação de resultados</p>
+            <p class="agenda-item__duration">45 min</p>
+          </div>
+          <span class="agenda-item__badge">Hoje</span>
+        </li>
+
+      </ul>
+    </div>
+
+    <!-- ── Status bar ── -->
+    <div class="status-bar" role="status" aria-live="polite">
+      <span class="status-bar__dot" aria-hidden="true"></span>
+      Dados de exemplo &mdash; integração com Google em breve
+    </div>
+
+    <script>
+      const ctx = document.getElementById('emailChart').getContext('2d');
+
+      const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const data   = [12, 5, 8, 20, 3, 15, 9];
+
+      // Gradient fill for bars
+      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+      gradient.addColorStop(0,   'rgba(62, 207, 207, 0.85)');
+      gradient.addColorStop(1,   'rgba(62, 207, 207, 0.15)');
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Emails',
+            data,
+            backgroundColor: gradient,
+            borderColor: 'rgba(62, 207, 207, 0.9)',
+            borderWidth: 1,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 900,
+            easing: 'easeOutQuart',
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a1a2e',
+              borderColor: 'rgba(62,207,207,0.3)',
+              borderWidth: 1,
+              titleColor: '#f0f0ff',
+              bodyColor: '#7b7b9d',
+              padding: 10,
+              cornerRadius: 10,
+              displayColors: false,
+              callbacks: {
+                title: (items) => items[0].label,
+                label: (item) => `${item.raw} emails`,
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: {
+                color: '#7b7b9d',
+                font: { family: 'Outfit', size: 12, weight: '500' },
+              },
+              border: { display: false },
+            },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: {
+                color: '#7b7b9d',
+                font: { family: 'Outfit', size: 11 },
+                stepSize: 5,
+              },
+              border: { display: false },
+              beginAtZero: true,
+            }
+          }
+        }
+      });
+    </script>
+
+  </div>
+</body>
+</html>
