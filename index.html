@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" onload="gsiLoaded()" async defer></script>
+  <script src="https://apis.google.com/js/api.js" onload="gapiLoaded()" async defer></script>
   <style>
     /* ── Reset & Base ─────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -417,13 +419,27 @@
   </style>
 </head>
 <body>
-  <div class="wrapper">
+  <div id="login-overlay" style="position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+    <h1 class="header__title" style="margin-bottom: 2rem;">Meu Dashboard</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2rem; max-width: 400px; line-height: 1.5;">Conecte-se com sua conta Google para visualizar seus e-mails e reuniões do dia em tempo real.</p>
+    <button id="btn-login" disabled style="background: var(--text-primary); color: var(--bg); padding: 1rem 2rem; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; border: none; display: flex; align-items: center; gap: 0.75rem; transition: transform 0.2s;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Carregando Google Sign-In...
+    </button>
+  </div>
+  <div class="wrapper" id="main-content" style="display: none; opacity: 0; transition: opacity 0.5s ease;">
 
     <!-- ── Header ── -->
-    <header class="header">
-      <p class="header__eyebrow">Dashboard pessoal</p>
-      <h1 class="header__title">Por onde começo hoje?</h1>
-      <p class="header__date">Segunda-feira, 12 de maio de 2026</p>
+    <header class="header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <p class="header__eyebrow">Dashboard pessoal</p>
+        <h1 class="header__title">Por onde começo hoje?</h1>
+        <p class="header__date" id="current-date">Carregando data...</p>
+      </div>
+      <div id="user-profile" style="display: flex; align-items: center; gap: 1rem;">
+        <img id="user-avatar" src="" alt="Avatar" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent-blue); display: none;">
+        <button id="btn-logout" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-family: 'Outfit'; font-weight: 500; transition: all 0.2s;">Sair da conta</button>
+      </div>
     </header>
 
     <div class="divider"></div>
@@ -438,8 +454,8 @@
         <div class="card__blob"></div>
         <span class="card__icon" aria-hidden="true">✉️</span>
         <p class="card__label">Emails não lidos</p>
-        <p class="card__number">14</p>
-        <p class="card__sub">desde ontem às 18h</p>
+        <p class="card__number" id="unread-count">-</p>
+        <p class="card__sub" id="unread-sub">buscando na caixa de entrada...</p>
       </article>
 
       <!-- Reuniões hoje -->
@@ -447,8 +463,8 @@
         <div class="card__blob"></div>
         <span class="card__icon" aria-hidden="true">📅</span>
         <p class="card__label">Reuniões hoje</p>
-        <p class="card__number">3</p>
-        <p class="card__sub">próxima às 10h00</p>
+        <p class="card__number" id="meetings-count">-</p>
+        <p class="card__sub" id="next-meeting">buscando na agenda...</p>
       </article>
 
       <!-- Tarefas pendentes -->
@@ -482,129 +498,20 @@
     <!-- ── Agenda section ── -->
     <div class="agenda-section">
       <p class="section-label">Agenda de hoje</p>
-      <ul class="agenda-list" aria-label="Eventos de hoje">
-
-        <li class="agenda-item" id="event-1">
-          <span class="agenda-item__icon" aria-hidden="true">📅</span>
-          <span class="agenda-item__time">09:30</span>
-          <div class="agenda-item__body">
-            <p class="agenda-item__title">Daily da equipe</p>
-            <p class="agenda-item__duration">15 min</p>
-          </div>
-          <span class="agenda-item__badge">Hoje</span>
+      <ul class="agenda-list" aria-label="Eventos de hoje" id="agenda-list">
+        <li class="agenda-item" style="justify-content: center; color: var(--text-muted);">
+          Buscando agenda...
         </li>
-
-        <li class="agenda-item" id="event-2">
-          <span class="agenda-item__icon" aria-hidden="true">📅</span>
-          <span class="agenda-item__time">10:00</span>
-          <div class="agenda-item__body">
-            <p class="agenda-item__title">Review de sprint com produto</p>
-            <p class="agenda-item__duration">1 hora</p>
-          </div>
-          <span class="agenda-item__badge">Hoje</span>
-        </li>
-
-        <li class="agenda-item" id="event-3">
-          <span class="agenda-item__icon" aria-hidden="true">📅</span>
-          <span class="agenda-item__time">14:00</span>
-          <div class="agenda-item__body">
-            <p class="agenda-item__title">1:1 com a liderança</p>
-            <p class="agenda-item__duration">30 min</p>
-          </div>
-          <span class="agenda-item__badge">Hoje</span>
-        </li>
-
-        <li class="agenda-item" id="event-4">
-          <span class="agenda-item__icon" aria-hidden="true">📅</span>
-          <span class="agenda-item__time">16:30</span>
-          <div class="agenda-item__body">
-            <p class="agenda-item__title">Apresentação de resultados</p>
-            <p class="agenda-item__duration">45 min</p>
-          </div>
-          <span class="agenda-item__badge">Hoje</span>
-        </li>
-
       </ul>
     </div>
 
     <!-- ── Status bar ── -->
     <div class="status-bar" role="status" aria-live="polite">
       <span class="status-bar__dot" aria-hidden="true"></span>
-      Dados de exemplo &mdash; integração com Google em breve
+      <span id="status-text">Aguardando login...</span>
     </div>
 
-    <script>
-      const ctx = document.getElementById('emailChart').getContext('2d');
-
-      const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-      const data   = [12, 5, 8, 20, 3, 15, 9];
-
-      // Gradient fill for bars
-      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-      gradient.addColorStop(0,   'rgba(62, 207, 207, 0.85)');
-      gradient.addColorStop(1,   'rgba(62, 207, 207, 0.15)');
-
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Emails',
-            data,
-            backgroundColor: gradient,
-            borderColor: 'rgba(62, 207, 207, 0.9)',
-            borderWidth: 1,
-            borderRadius: 8,
-            borderSkipped: false,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: {
-            duration: 900,
-            easing: 'easeOutQuart',
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#1a1a2e',
-              borderColor: 'rgba(62,207,207,0.3)',
-              borderWidth: 1,
-              titleColor: '#f0f0ff',
-              bodyColor: '#7b7b9d',
-              padding: 10,
-              cornerRadius: 10,
-              displayColors: false,
-              callbacks: {
-                title: (items) => items[0].label,
-                label: (item) => `${item.raw} emails`,
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
-              ticks: {
-                color: '#7b7b9d',
-                font: { family: 'Outfit', size: 12, weight: '500' },
-              },
-              border: { display: false },
-            },
-            y: {
-              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
-              ticks: {
-                color: '#7b7b9d',
-                font: { family: 'Outfit', size: 11 },
-                stepSize: 5,
-              },
-              border: { display: false },
-              beginAtZero: true,
-            }
-          }
-        }
-      });
-    </script>
+    <script src="app.js"></script>
 
   </div>
 </body>
