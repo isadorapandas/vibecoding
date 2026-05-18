@@ -1,0 +1,612 @@
+/* ==========================================================================
+   Dashboard Styles
+   ========================================================================== */
+
+/* ── Reset & Base ─────────────────────────────── */
+/* Reseta margens, preenchimentos e garante que o box-sizing inclua bordas e padding */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Variáveis de cores e propriedades reutilizáveis */
+:root {
+  --bg: #0d0d14;
+  --surface: #13131f;
+  --surface-2: #1a1a2e;
+  --border: rgba(255, 255, 255, 0.07);
+  --text-primary: #f0f0ff;
+  --text-muted: #7b7b9d;
+  --accent-blue: #6c8eff;
+  --accent-purple: #a66cff;
+  --accent-teal: #3ecfcf;
+  --accent-rose: #ff6c8e;
+  --radius: 18px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+html {
+  font-size: 16px;
+}
+
+/* Estilos principais da página */
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(108, 142, 255, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 110%, rgba(166, 108, 255, 0.10) 0%, transparent 55%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* ── Layout wrapper ───────────────────────────── */
+/* Container principal para centralizar o conteúdo */
+.wrapper {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Header ───────────────────────────────────── */
+/* Cabeçalho do dashboard */
+.header {
+  margin-bottom: 3rem;
+  padding-top: 1rem;
+  /* Flexbox transferido do HTML para alinhar título e perfil */
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Texto acima do título */
+.header__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+/* Ponto pulsante no título */
+.header__eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.75);
+  }
+}
+
+/* Título principal com gradiente */
+.header__title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Data atual no header */
+.header__date {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* ── Estilos transferidos do HTML (Relógio e Data) ── */
+
+/* Relógio com tamanho fluido e gradiente aplicado */
+.header__time {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--accent-purple) 30%, var(--text-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Separador de barra vertical entre hora e data */
+.header__separator {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  margin: 0 0.5rem;
+  opacity: 0.5;
+}
+
+/* Texto da data com tamanho fluido */
+.header__date-text {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+}
+
+/* Área de perfil de usuário com flexbox */
+#user-profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Avatar do usuário com borda arredondada e oculta inicialmente */
+#user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-blue);
+  display: none;
+}
+
+/* Botão de sair com borda transparente sutil */
+#btn-logout {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+#btn-logout:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+/* ── Divider ──────────────────────────────────── */
+/* Linha divisória com degradê */
+.divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-blue), transparent);
+  opacity: 0.3;
+  margin-bottom: 2.5rem;
+}
+
+/* ── Section label ────────────────────────────── */
+/* Rótulos das seções (ex: "Resumo do dia") */
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* ── Cards grid ───────────────────────────────── */
+/* Grid de cards de resumo */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ── Individual card ──────────────────────────── */
+/* Estilo base dos cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem 1.75rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  cursor: default;
+}
+
+/* Efeito de overlay no card ao passar o mouse */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+/* Borda superior iluminada em cada card */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  background: var(--card-accent, var(--accent-blue));
+  box-shadow: 0 0 12px var(--card-accent, var(--accent-blue));
+  opacity: 0.85;
+}
+
+/* Efeito luminoso desfocado atrás do número */
+.card__blob {
+  position: absolute;
+  bottom: -30px;
+  right: -20px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--card-accent, var(--accent-blue));
+  opacity: 0.06;
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+/* ── Card colour variants ─────────────────────── */
+/* Variações de cor para cada tipo de card */
+.card--email {
+  --card-accent: var(--accent-blue);
+}
+
+.card--meeting {
+  --card-accent: var(--accent-purple);
+}
+
+.card--task {
+  --card-accent: var(--accent-rose);
+}
+
+/* Cor da borda ao focar em cada card */
+.card:hover.card--email {
+  border-color: rgba(108, 142, 255, 0.3);
+}
+
+.card:hover.card--meeting {
+  border-color: rgba(166, 108, 255, 0.3);
+}
+
+.card:hover.card--task {
+  border-color: rgba(255, 108, 142, 0.3);
+}
+
+/* ── Card inner elements ──────────────────────── */
+.card__icon {
+  font-size: 1.4rem;
+  line-height: 1;
+  margin-bottom: 1.25rem;
+  display: inline-block;
+}
+
+.card__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.card__number {
+  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--card-accent, var(--text-primary));
+  text-shadow: 0 0 30px var(--card-accent, transparent);
+}
+
+.card__sub {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ── Status bar ───────────────────────────────── */
+/* Barra de status na parte inferior */
+.status-bar {
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.status-bar__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-teal);
+  box-shadow: 0 0 6px var(--accent-teal);
+}
+
+/* ── Chart section ─────────────────────────────── */
+/* Seção do gráfico de emails */
+.chart-section {
+  margin-top: 2.5rem;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Barra verde-água no topo do card do gráfico */
+.chart-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--accent-teal);
+  box-shadow: 0 0 12px var(--accent-teal);
+  opacity: 0.8;
+  border-radius: 0 0 4px 4px;
+}
+
+.chart-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.chart-card__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.chart-card__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chart-card__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent-teal);
+  opacity: 0.85;
+}
+
+.chart-card__canvas-wrap {
+  position: relative;
+  height: 200px;
+}
+
+/* ── Agenda section ───────────────────────────── */
+/* Seção com a lista de compromissos */
+.agenda-section {
+  margin-top: 2.5rem;
+}
+
+.agenda-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  list-style: none;
+}
+
+/* Item individual da agenda */
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.1rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s ease;
+  position: relative;
+}
+
+.agenda-item:last-child {
+  border-bottom: none;
+}
+
+.agenda-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Borda decorativa roxa ao focar no item da agenda */
+.agenda-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent-purple);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.agenda-item:hover::before {
+  opacity: 1;
+}
+
+.agenda-item__icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.agenda-item__time {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  min-width: 3.5rem;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.agenda-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.agenda-item__title {
+  font-size: 0.97rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agenda-item__duration {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Badge (ex: "Hoje", "Tarefa") */
+.agenda-item__badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(166, 108, 255, 0.12);
+  color: var(--accent-purple);
+  border: 1px solid rgba(166, 108, 255, 0.25);
+}
+
+/* ── Responsive tweaks ────────────────────────── */
+/* Ajustes para telas menores (smartphones) */
+@media (max-width: 480px) {
+  body {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card__canvas-wrap {
+    height: 160px;
+  }
+
+  .agenda-item {
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .agenda-item__badge {
+    display: none;
+  }
+}
+
+/* ── Estilos transferidos do HTML (Login e Telas Iniciais) ── */
+
+/* Container de overlay de carregamento/login ocupando toda a tela */
+#login-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Título e descrição do painel de login */
+.login__title {
+  margin-bottom: 2rem;
+}
+
+.login__desc {
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* Botão de autenticação do Google Sign-In */
+.btn-login {
+  background: var(--text-primary);
+  color: var(--bg);
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: transform 0.2s;
+}
+
+.btn-login:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+/* Container do painel de dashboard com efeito fade-in inicial */
+#main-content {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Estado de carregamento nos itens da agenda */
+.agenda-item--loading {
+  justify-content: center;
+  color: var(--text-muted);
+}
