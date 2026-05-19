@@ -53,6 +53,8 @@
         </p>
       </div>
       <div id="user-profile">
+        <button id="btn-theme-toggle" class="btn-theme-toggle" aria-label="Alternar modo escuro/claro"
+          title="Alternar tema">🌓</button>
         <img id="user-avatar" src="" alt="Avatar">
         <button id="btn-logout">Sair da conta</button>
       </div>
@@ -69,7 +71,7 @@
       <article class="card card--email" id="card-emails">
         <div class="card__blob"></div>
         <span class="card__icon" aria-hidden="true">✉️</span>
-        <p class="card__label">Emails não lidos</p>
+        <p class="card__label">E-mails não lidos</p>
         <p class="card__number" id="unread-count">-</p>
         <p class="card__sub" id="unread-sub">buscando na caixa de entrada...</p>
       </article>
@@ -77,8 +79,8 @@
       <!-- Reuniões hoje -->
       <article class="card card--meeting" id="card-meetings">
         <div class="card__blob"></div>
-        <span class="card__icon" aria-hidden="true">📅</span>
-        <p class="card__label">Reuniões hoje</p>
+        <span class="card__icon" aria-hidden="true">📆</span>
+        <p class="card__label">Eventos hoje</p>
         <p class="card__number" id="meetings-count">-</p>
         <p class="card__sub" id="next-meeting">buscando na agenda...</p>
       </article>
@@ -86,7 +88,7 @@
       <!-- Tarefas pendentes -->
       <article class="card card--task" id="card-tasks">
         <div class="card__blob"></div>
-        <span class="card__icon" aria-hidden="true">✅</span>
+        <span class="card__icon" aria-hidden="true">📌</span>
         <p class="card__label">Tarefas pendentes</p>
         <p class="card__number" id="tasks-count">-</p>
         <p class="card__sub" id="tasks-sub">buscando nas tarefas...</p>
@@ -104,15 +106,26 @@
       </ul>
     </div>
 
+    <!-- ── Upcoming Agenda section ── -->
+    <div class="agenda-section upcoming-section" id="upcoming-agenda-section">
+      <p class="section-label">Agenda dos próximos dias</p>
+      <div id="upcoming-agenda-container">
+        <div class="agenda-item agenda-item--loading">
+          Buscando próximos dias...
+        </div>
+      </div>
+    </div>
+
+
     <!-- ── Chart section ── -->
     <div class="chart-section">
-      <p class="section-label">Volume de emails na semana</p>
+      <p class="section-label">Volume de e-mails na semana</p>
       <div class="chart-card">
         <div class="chart-card__header">
-          <span class="chart-card__title">Emails recebidos — últimos 7 dias</span>
+          <span class="chart-card__title">E-mails recebidos — últimos 7 dias</span>
           <span class="chart-card__legend">
             <span class="chart-card__legend-dot"></span>
-            emails / dia
+            E-mails / dia
           </span>
         </div>
         <div class="chart-card__canvas-wrap">
